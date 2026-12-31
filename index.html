@@ -903,7 +903,8 @@ window.fakeCall = function fakeCall(scene = "call", greeting = "Hi, thanks for c
         say("widget-hint", !response ? "Couldn't reach Assistable. Check your connection." : config ? "That widget has no assistant yet. Choose one in Assistable first." : "No active widget has that ID. Check it and try again.", "problem");
         return useWidget(id, null);
       }
-      const quiet = config.voice_enabled ? "" : " Voice is off for this widget, so visitors will only see chat.";
+      const quiet = !config.voice_enabled ? " Voice is off for this widget, so visitors will only see chat."
+        : config.artifact_voice_required ? " Calls for this widget only work in Assistable's own chat widget, so visitors will only see chat here." : "";
       say("widget-hint", `Found ${config.assistant_name || "your widget"}.${quiet}`, "good");
       useWidget(id, config);
     }, 400);
