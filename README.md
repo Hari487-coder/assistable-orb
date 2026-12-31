@@ -9,6 +9,7 @@ Pick a background, add your widget ID and copy the code. It looks like this:
 ```html
 <script src="https://hari487-coder.github.io/assistable-orb/rich-orb.js"
     data-widget-id="YOUR_WIDGET_ID"
+    data-background="coast"
 ></script>
 ```
 
