@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add voice and chat to your website</title>
+<meta name="description" content="Put the assistable.ai orb on your own website. Pick a background, add your widget ID and copy the code.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://www.assistable.ai/icon.png">
+<style>/*
+ * The customer page. Type, colors and buttons follow assistable.ai: Inter, ink #151515, one blue
+ * (#1767dc), hairlines and black buttons. The page takes its paper, ink and accent from the chosen
+ * background, so picking Night turns the whole page to night.
+ *
+ * Corners: 8px on buttons and fields, 12px on tiles, 20px on panels.
+ * Layers: 1 opening text, 2 dock, 3 header.
+ */
+:root{--paper:#fff;--ink:#151515;--soft:#555860;--line:#e6e7ea;--field:#8590a0;--fill:#f5f7fa;--raised:#fff;--glass:#ffffffd9;--edge:#ffffffb3;--accent:#1767dc;
+  --press:#151515;--on-press:#fff;--press-hover:#373739;--good:#0c6b45;--bad:#a81d14;--shadow:#10244a;
+  --core:#0e4f9c;--mid:#2769cb;--light:#539dff;--pale:#b3dcff;
+  --font:"Assistable Inter",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ease:cubic-bezier(.21,.77,.28,1);--glide:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;color:var(--ink);background:var(--paper);font:400 16px/1.5 var(--font);letter-spacing:-.015em;scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+:root[data-theme=dark]{--ink:#f2f5ff;--soft:#b7c3df;--line:#ffffff21;--field:#8797bd;--fill:#ffffff0f;--raised:#ffffff1f;--glass:#131d3dcc;--edge:#ffffff24;--accent:#8dbbff;
+  --press:#f2f5ff;--on-press:#11162a;--press-hover:#fff;--good:#86e2b8;--bad:#ffb4a8;--shadow:#02061a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:clip}
+h1,h2,h3,p,ol,fieldset,legend{margin:0;padding:0;border:0;min-width:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wide{width:min(1232px,87.5%);margin-inline:auto}
+button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
+svg{display:block;flex:none}
+:is(a,button,input,textarea,select,pre):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:is(section):focus{outline:none}
+
+.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 27px;border:0;border-radius:8px;background:var(--press);color:var(--on-press);font-size:16px;font-weight:560;letter-spacing:-.022em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background .2s,scale .2s var(--ease)}
+.button:hover{background:var(--press-hover)}
+.button:active{scale:.975}
+.button.small{height:40px;padding:0 16px;font-size:14px;font-weight:530}
+.button.quiet{background:none;color:var(--ink)}
+.button.quiet:hover{background:var(--fill)}
+
+.bar{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar .wide{display:flex;align-items:center;justify-content:space-between;height:68px;width:min(1310px,91%)}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;letter-spacing:-.052em}
+
+/* The opening: the card stands in its scene, and the scene's sky starts behind the words. */
+.hero{--peak:clamp(102px,16svh,198px);--tray:112px;position:relative;text-align:center;overflow-x:clip;transition:padding-bottom .62s var(--ease)}
+.opening{position:relative;z-index:1;padding:clamp(22px,5.4svh,52px) 20px 0;pointer-events:none}
+.opening>*{pointer-events:auto}
+h1{font-size:clamp(40px,min(5.1vw,8.3svh),74px);font-weight:560;letter-spacing:-.058em;line-height:1.05;text-wrap:balance}
+h1 span{display:inline-block}
+h1 em{font-style:normal;color:var(--accent)}
+.opening p{max-width:620px;margin:clamp(8px,1.7svh,18px) auto clamp(14px,2.7svh,26px);color:var(--soft);font-size:clamp(17px,min(1.4vw,2.35svh),20px);line-height:1.5;letter-spacing:-.018em;text-wrap:balance}
+.stage{--card-gutter:calc(var(--tray) + 36px);margin-top:calc(clamp(22px,4.6svh,46px) - var(--peak));transition:margin-top .62s var(--ease)}
+/* Holds the card's place until it is there, by the card's own measures (stage.css). Otherwise the page jumps when it arrives. */
+.stage:empty{--face:clamp(76px,calc(13svh - 23px),100px);--space:62px;--panel:182px;height:calc(var(--peak) + var(--face) + var(--space) + var(--panel) + var(--card-gutter))}
+@media (max-height:800px){.stage:empty{--panel:171px}}
+.hero[data-edge=solid] .stage{margin-top:clamp(20px,3.4svh,34px)}
+.hero[data-open=true]{padding-bottom:calc(var(--tray) + 44px)}
+.hero[data-open=true] .stage{margin-top:clamp(20px,3.4svh,34px)}
+
+.dock{position:absolute;z-index:2;bottom:20px;left:50%;translate:-50%;max-width:calc(100% - 24px);border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 0 0 1px var(--edge),0 10px 26px -14px color-mix(in srgb,var(--shadow) 60%,transparent)}
+.tiles{display:flex;gap:9px;padding:11px 13px 9px;border-radius:inherit;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.tiles::-webkit-scrollbar{display:none}
+.tile{position:relative;flex:none;display:grid;justify-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:500;line-height:16px;letter-spacing:-.01em;color:var(--soft)}
+.tile input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tile:has(:checked){color:var(--ink)}
+.thumb{position:relative;display:block;width:84px;height:54px;border-radius:12px;overflow:hidden;isolation:isolate;background:#fff;outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 1px #14284a1f;transition:outline-color .2s,scale .35s var(--ease)}
+.thumb:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #14284a1c}
+.shot{position:absolute;inset:0;background:center bottom/cover no-repeat;transition:scale .6s var(--ease);transform-origin:50% 100%}
+.tile:hover .thumb{scale:1.045}
+.tile:hover .shot{scale:1.1}
+.tile:active .thumb{scale:.97}
+.tile :checked~.thumb{outline-color:var(--ink)}
+.tile :focus-visible~.thumb{outline:3px solid var(--accent)}
+.thumb .ball{position:absolute;z-index:1;left:50%;top:42%;width:15px;height:15px;margin:-7.5px;border-radius:50%;box-shadow:0 2px 5px #0b1c3a40}
+.ball{background:radial-gradient(ellipse 56% 36% at 36% 14%,#ffffffb8,transparent 80%),radial-gradient(circle at 50% 42%,var(--core) 6%,var(--mid) 38%,var(--light) 62%,var(--pale) 78%,#fff 94%)}
+.thumb svg{position:absolute;inset:0;margin:auto;color:#3d5575}
+.tile[data-pick=photo] .thumb{background:#eaf0f8}
+.tile.filled svg,.tile[data-pick=photo]:not(.filled) .ball{display:none}
+
+/* Settings */
+section.wide{padding-top:clamp(72px,11svh,120px)}
+h2{font-size:clamp(32px,3.4vw,46px);font-weight:555;letter-spacing:-.052em;line-height:1.1}
+.lead{margin-top:14px;color:var(--soft);font-size:18px}
+.bench{display:grid;grid-template-columns:392px minmax(0,1fr);margin-top:34px;border:1px solid var(--line);border-radius:20px;overflow:clip}
+.panel{display:grid;gap:26px;align-content:start;padding:28px 26px 30px;border-right:1px solid var(--line)}
+.group{display:grid;gap:22px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel :is(label:not(.segments label,.tile,.swatch,.switch),legend),dialog label{display:block;margin-bottom:7px;font-size:14px;font-weight:560;line-height:20px}
+legend span{font-weight:450;color:var(--soft)}
+.hint{margin-top:7px;color:var(--soft);font-size:13.5px;line-height:1.45;text-wrap:pretty}
+.good{color:var(--good);font-weight:530}
+.problem{color:var(--bad);font-weight:530}
+:is(input[type=text],input[type=url],textarea,select){width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--field);border-radius:8px;background:var(--raised);font-size:16px}
+textarea{resize:vertical;font:13px/1.5 ui-monospace,Consolas,monospace;letter-spacing:0}
+select option{color:#151515;background:#fff}
+
+.segments{display:inline-flex;max-width:100%;padding:3px;border-radius:9px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}
+.segments label{position:relative;cursor:pointer}
+.segments input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.segments span{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:500;color:var(--soft);transition:background .2s,color .2s,box-shadow .2s}
+.segments label:hover span{color:var(--ink)}
+.segments :checked+span{color:var(--ink);background:var(--raised);box-shadow:0 0 0 1px var(--line),0 1px 4px color-mix(in srgb,var(--shadow) 14%,transparent)}
+.segments :focus-visible+span{outline:3px solid var(--accent);outline-offset:1px}
+.segments svg{width:16px;height:16px}
+
+.swatches{display:flex;flex-wrap:wrap;gap:9px;padding:3px}
+.swatch{position:relative;width:32px;height:32px;border-radius:50%;cursor:pointer;outline:2px solid transparent;outline-offset:3px;transition:outline-color .2s,scale .3s var(--ease)}
+.swatch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.swatch:hover{scale:1.08}
+.swatch:has(:checked){outline-color:var(--ink)}
+.swatch:has(:focus-visible){outline:3px solid var(--accent)}
+.swatch.own{display:grid;place-items:center;background:var(--fill);box-shadow:inset 0 0 0 1px var(--field)}
+.custom{display:flex;gap:8px;margin-top:12px}
+.custom input[type=color]{flex:none;width:52px;height:44px;padding:3px;border:1px solid var(--field);border-radius:8px;background:var(--raised);cursor:pointer}
+.custom input[type=text]{max-width:130px}
+
+.minis{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;padding:3px}
+.minis .tile{display:block}
+.minis .thumb{width:100%;height:34px;border-radius:8px}
+.minis .ball{width:10px;height:10px;margin:-5px}
+.minis svg{width:16px;height:16px}
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:14px;font-weight:500;cursor:pointer}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.switch span{width:38px;height:22px;border-radius:11px;background:var(--field);transition:background .2s}
+.switch span:after{content:"";display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#fff;transition:translate .25s var(--ease)}
+.switch :checked+span{background:var(--accent)}
+.switch :checked+span:after{translate:16px 0}
+:root[data-theme=dark] .switch :checked+span:after{background:#10214a}
+.switch :focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+
+.view-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--line)}
+.bench>.view{display:grid;grid-template-rows:auto 1fr;min-width:0;background:var(--fill)}
+.view-bar p{color:var(--soft);font-size:14px}
+.frame{position:relative;min-height:620px;overflow:hidden}
+.frame iframe{position:absolute;top:0;left:0;border:0;background:#fff;transform-origin:0 0}
+.frame[data-size=phone] iframe{border-radius:44px;box-shadow:0 0 0 9px #11151d,0 30px 60px -20px color-mix(in srgb,var(--shadow) 55%,transparent)}
+
+/* The code */
+.install{padding-bottom:clamp(80px,13svh,140px)}
+.steps{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4.4vw,64px);margin-top:34px;align-items:start}
+.code{border:1px solid var(--line);border-radius:20px;background:var(--fill);overflow:clip}
+pre{margin:0;padding:26px 26px 22px;font:14.5px/1.75 ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
+pre:focus-visible{outline-offset:-4px;border-radius:20px}
+pre b{font-weight:400;color:var(--accent)}
+.code-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:78px;padding:14px 14px 14px 26px;border-top:1px solid var(--line)}
+#result{font-size:14px;line-height:1.4;text-wrap:balance}
+#copy{flex:none;min-width:146px}
+#copy svg{width:17px;height:17px}
+#copy svg+svg{display:none}
+#copy.done svg:first-child{display:none}
+#copy.done svg+svg{display:block}
+.builders{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+.builders label{position:relative;cursor:pointer}
+.builders input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.builders span{display:block;padding:8px 13px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500;line-height:20px;color:var(--soft);transition:background .2s,color .2s}
+.builders label:hover span{color:var(--ink);background:var(--fill)}
+.builders :checked+span{background:var(--press);color:var(--on-press);box-shadow:none}
+.builders :focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.how ol{display:grid;gap:18px;list-style:none;counter-reset:step}
+.how li{position:relative;padding-left:42px;font-size:17px;line-height:1.5;text-wrap:pretty}
+.how li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-1px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:600}
+.note{margin-top:20px;padding-left:42px;color:var(--soft);font-size:14.5px;text-wrap:pretty}
+.note:empty{display:none}
+
+dialog{width:min(500px,calc(100% - 32px));padding:28px;border:0;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 40px 90px -20px color-mix(in srgb,var(--shadow) 60%,transparent)}
+dialog::backdrop{background:#0b132680;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+h3{font-size:22px;font-weight:570;letter-spacing:-.035em}
+dialog label{margin-top:20px}
+/* Nothing in here changes size, so the buttons never move away from under the pointer. */
+.photo-look{display:grid;place-items:center;height:168px;margin-top:16px;border-radius:12px;background:var(--fill) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.photo-look svg{width:26px;height:26px}
+.photo-look.ready svg{visibility:hidden}
+#photo-hint{min-height:40px}
+.photo-bar{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.photo-bar .button{height:46px;padding:0 20px;font-size:15px}
+
+@media (max-width:1080px){
+  .bench,.steps{grid-template-columns:minmax(0,1fr)}
+  .panel{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .bar .wide{height:58px;width:calc(100% - 32px)}
+  .wide{width:calc(100% - 32px)}
+  .hero{--peak:clamp(132px,24svh,218px);--tray:0px}
+  .hero[data-open=true]{padding-bottom:0}
+  .opening p{font-size:17px;margin-bottom:0}
+  .opening div{display:none} /* The same button stays in reach in the header. */
+  /* The picker comes before the orb, so the change shows right under your thumb. */
+  .dock{position:relative;bottom:auto;left:auto;translate:none;width:fit-content;margin:16px auto 0;max-width:calc(100% - 20px)}
+  .stage{--card-gutter:initial;margin-top:calc(24px - var(--peak))}
+  .stage:empty{--face:clamp(64px,8.9svh,84px);--space:56px;--panel:248px;--card-gutter:clamp(44px,8svh,80px)}
+  .thumb{width:72px;height:48px}
+  .panel{padding:22px 18px 24px}
+  .view-bar p{font-size:13px}
+  #screen{display:none}
+  pre{padding:20px 18px;font-size:13.5px}
+  .code-bar{flex-wrap:wrap;padding:14px 18px}
+  #copy{width:100%}
+}
+/* Short laptop screens: the whole picker still fits under the card. */
+@media (max-height:760px) and (min-width:761px){
+  .hero{--tray:74px}
+  .tiles{padding:10px 12px}
+  .dock b{display:none}
+  .opening p{max-width:940px}
+  .button:not(.small){height:46px}
+}
+.tile b{font-weight:inherit}
+
+/* Motion: things arrive once, in reading order, and then stay still. */
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .95s var(--glide) backwards;animation-delay:calc(var(--i)*75ms + 60ms)}
+  .dock{animation:lift .9s var(--glide) .72s backwards}
+  .dock .tile{animation:rise .7s var(--glide) backwards;animation-delay:calc(var(--i)*32ms + .8s)}
+  .how li,.note{animation:swap .35s var(--ease)}
+  #copy.done svg+svg{animation:tick .4s cubic-bezier(.22,1.5,.5,1)}
+  dialog[open]{animation:rise .4s var(--glide)}
+  dialog[open]::backdrop{animation:dim .3s ease-out}
+  @supports (animation-timeline:view()){
+    .setup>*,.install>*{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry min(42%,300px)}
+  }
+}
+@media (prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+@keyframes rise{from{opacity:0;translate:0 26px}}
+@keyframes lift{from{opacity:0;transform:translateY(34px)}}
+@keyframes swap{from{opacity:.2;translate:0 5px}}
+@keyframes tick{from{scale:.4}}
+@keyframes dim{from{opacity:0}}
+
+/* A new background spreads across the page from the tile that was picked. */
+@property --reach{syntax:"<length>";inherits:true;initial-value:0px}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){-webkit-mask:radial-gradient(circle at var(--from-x) var(--from-y),#000 calc(var(--reach) - 180px),transparent var(--reach));mask:radial-gradient(circle at var(--from-x) var(--from-y),#000 calc(var(--reach) - 180px),transparent var(--reach))}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wide">
+    <span class="brand"><img src="https://www.assistable.ai/brand/assistable-logo-bright-blue.png" width="30" height="30" alt="" onerror="this.remove()">Assistable.ai</span>
+    <a class="button small" href="#setup" data-go>Get your code</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="opening">
+      <h1><span class="rise" style="--i:0"><em>This orb,</em></span> <span class="rise" style="--i:1">on your website.</span></h1>
+      <p class="rise" style="--i:2">Visitors talk or type, and your assistant answers. Pick a background, add your widget ID and copy the code.</p>
+      <div class="rise" style="--i:3"><a class="button" href="#setup" data-go>Get your code</a></div>
+    </div>
+    <form class="dock" id="dock"><fieldset><legend class="sr">Background</legend><div class="tiles" id="tiles"></div></fieldset></form>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <section class="wide setup" id="setup" tabindex="-1">
+    <h2>Make it yours.</h2>
+    <p class="lead">Your widget ID brings in your assistant's name, questions and voice.</p>
+
+    <div class="bench">
+      <form class="panel" id="form">
+        <fieldset>
+          <legend>What to add</legend>
+          <div class="segments"><label><input type="radio" name="style" value="card" checked><span>Full card</span></label><label><input type="radio" name="style" value="orb"><span>Orb only</span></label></div>
+          <p class="hint" id="style-hint"></p>
+        </fieldset>
+
+        <div class="group" data-for="card">
+          <div>
+            <label for="widget">Widget ID</label>
+            <input type="text" id="widget" spellcheck="false" autocomplete="off" aria-describedby="widget-hint">
+            <p class="hint" id="widget-hint" role="status"></p>
+          </div>
+          <div>
+            <label for="shown">Name on the card</label>
+            <input type="text" id="shown" maxlength="24" autocomplete="off" aria-describedby="shown-hint">
+            <p class="hint" id="shown-hint">Leave empty to use your assistant's first name.</p>
+          </div>
+        </div>
+
+        <div class="group" data-for="orb">
+          <div>
+            <label for="current">Paste your current orb code</label>
+            <textarea id="current" rows="3" spellcheck="false" autocomplete="off" aria-describedby="current-hint"></textarea>
+            <p class="hint" id="current-hint" role="status">In Assistable, go to Widgets, open your Floating Orb and choose Get Code. This fills in your IDs.</p>
+          </div>
+          <div class="pair">
+            <div><label for="assistant">Assistant ID</label><input type="text" id="assistant" spellcheck="false" autocomplete="off"></div>
+            <div><label for="account">Account ID</label><input type="text" id="account" spellcheck="false" autocomplete="off"></div>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Color</legend>
+          <div class="swatches" id="swatches"></div>
+          <div class="custom" id="custom" hidden>
+            <input type="color" id="well" value="#2769cb" aria-label="Pick your brand color">
+            <input type="text" id="hex" value="#2769cb" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Brand color code">
+          </div>
+        </fieldset>
+
+        <fieldset data-for="card">
+          <legend>Background: <span id="background-name"></span></legend>
+          <div class="minis" id="minis"></div>
+          <label class="switch"><input type="checkbox" role="switch" id="moving" checked><span></span>Moving background</label>
+        </fieldset>
+
+        <div class="group" data-for="orb">
+          <div class="pair">
+            <div><label for="size">Size</label><select id="size"><option value="72">Small</option><option value="90" selected>Medium</option><option value="120">Large</option></select></div>
+            <div><label for="position">Position</label><select id="position"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="center">Center of the screen</option><option value="inline">Where I paste it</option></select></div>
+          </div>
+          <div><label for="text">Label</label><input type="text" id="text" value="Talk to us" maxlength="40" aria-describedby="text-hint"><p class="hint" id="text-hint">Leave empty to hide it.</p></div>
+          <div class="pair">
+            <fieldset><legend>Theme</legend><div class="segments"><label><input type="radio" name="theme" value="light" checked><span>Light</span></label><label><input type="radio" name="theme" value="dark"><span>Dark</span></label></div></fieldset>
+            <fieldset><legend>Face</legend><div class="segments"><label><input type="radio" name="face" value="on" checked><span>On</span></label><label><input type="radio" name="face" value="off"><span>Off</span></label></div></fieldset>
+          </div>
+        </div>
+      </form>
+
+      <div class="view">
+        <div class="view-bar">
+          <p>On a sample website. Replies and calls here are pretend.</p>
+          <form class="segments" id="screen"><label><input type="radio" name="screen" value="desktop" checked><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Desktop</span></label><label><input type="radio" name="screen" value="phone"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>Phone</span></label></form>
+        </div>
+        <div class="frame" id="frame" data-size="desktop"><iframe id="site" title="Your card on a sample website"></iframe></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide install" id="install" tabindex="-1">
+    <h2>Put it on your site.</h2>
+    <div class="steps">
+      <div class="code">
+        <pre id="code" tabindex="0" role="group" aria-label="Code to paste on your site"></pre>
+        <div class="code-bar"><p id="result" role="status"></p><button class="button" type="button" id="copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy code</span></button></div>
+      </div>
+      <div class="how">
+        <form class="builders" id="builders" aria-label="Your website builder"></form>
+        <ol>
+          <li id="where"></li>
+          <li>Paste the code there, save and publish. Remove any old orb code first, or both will show.</li>
+          <li>Open your live site and try a message and a call. Both are real and use your Assistable wallet.</li>
+        </ol>
+        <p class="note" id="note"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="photo" aria-labelledby="photo-title">
+  <form method="dialog" id="photo-form">
+    <h3 id="photo-title">Use your own photo</h3>
+    <p class="hint">Upload it to your website or media library, then paste its link here. A wide photo works best, at least 1600 pixels across.</p>
+    <div class="photo-look" id="photo-look"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg></div>
+    <label for="photo-url">Image address</label>
+    <input type="url" id="photo-url" spellcheck="false" autocomplete="off" aria-describedby="photo-hint">
+    <p class="hint" id="photo-hint" role="status"></p>
+    <div class="photo-bar"><button class="button quiet" type="button" id="photo-cancel">Cancel</button><button class="button" type="submit" id="photo-use">Use this photo</button></div>
+  </form>
+</dialog>
+
+<script type="text/plain" id="sample"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewell Plumbing</title>
+<style>
+  body{margin:0;background:#fff;color:#1f2b28;font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+  .in{width:min(1080px,88%);margin-inline:auto}
+  header{border-bottom:1px solid #e3e9e6}
+  header .in{display:flex;align-items:center;gap:28px;height:74px}
+  header strong{margin-right:auto;font:600 22px/1 Georgia,"Times New Roman",serif}
+  header span{color:#50605b;font-size:16px}
+  header a{padding:10px 18px;border-radius:6px;background:#1d4a40;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+  .top{padding:56px 0 34px;text-align:center}
+  h1{max-width:16ch;margin:0 auto 14px;font:400 clamp(34px,5vw,54px)/1.12 Georgia,"Times New Roman",serif}
+  .top p{max-width:46ch;margin:0 auto;color:#50605b;font-size:18px}
+  main{padding:64px 0 120px}
+  h2{margin:0 0 26px;font:400 34px/1.2 Georgia,"Times New Roman",serif}
+  .jobs{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
+  h3{margin:0 0 6px;font-size:19px}
+  .jobs p{margin:0;color:#50605b}
+  #section:empty{display:none}
+  @media (max-width:700px){header span{display:none}.top{padding:34px 0 22px}.jobs{grid-template-columns:1fr;gap:22px}}
+</style>
+</head>
+<body>
+  <header><div class="in"><strong>Tidewell Plumbing</strong><span>Services</span><span>Prices</span><span>Reviews</span><a>Call us</a></div></header>
+  <div class="top in">
+    <h1>Burst pipe? We answer day and night.</h1>
+    <p>Leaks, boilers and blocked drains across the bay. Ask a question or book the next free plumber.</p>
+  </div>
+  <div id="card"></div>
+  <main class="in">
+    <div id="section"></div>
+    <h2>What we fix</h2>
+    <div class="jobs">
+      <div><h3>Leaks and burst pipes</h3><p>We stop the water first, then repair the pipe. Most leaks are fixed on the first visit.</p></div>
+      <div><h3>Boilers</h3><p>Repairs, yearly service and new boilers with a ten-year warranty.</p></div>
+      <div><h3>Blocked drains</h3><p>Kitchen, bathroom and outdoor drains, cleared the same day.</p></div>
+    </div>
+  </main>
+  <!-- orb file -->
+</body>
+</html>
+</script>
+<script src="rich-orb.js"></script>
+<script>/* Builds the code a customer pastes. Used by both pages and by build.mjs. */
+(function () {
+  "use strict";
+  const escape = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  /** Same names and order as the code Assistable's own Get Code window gives. */
+  function settings(options, container) {
+    return Object.entries({
+      "assistant-id": options.assistantId,
+      color: options.color,
+      diameter: options.diameter,
+      ...(container ? { container } : { position: options.position }),
+      "account-id": options.accountId,
+      theme: options.theme,
+      "show-prompt": Boolean(options.label),
+      ...(options.label ? { "prompt-message": options.label } : {}),
+      ...(options.face === false ? { face: "false" } : {}),
+    }).map(([name, value]) => `    data-${name}="${escape(value)}"`).join("\n");
+  }
+  const sectionFor = (options) => (options.position === "inline" ? "voice-orb-container" : "");
+  const holder = (id) => (id ? `<div id="${id}"></div>\n` : "");
+
+  /** The full card, like the one on assistable.ai. The widget ID brings the name, questions and voice. */
+  const cardSettings = ({ widgetId, name, color, background, motion }) =>
+    [["widget-id", widgetId], ["name", name], ["color", color], ["background", background === "mountains" ? "" : background], ["motion", motion]]
+      .filter(([, value]) => value).map(([key, value]) => `    data-${key}="${escape(value)}"`).join("\n");
+  window.cardTag = (src, options) => `<script src="${escape(src)}"\n${cardSettings(options)}\n></${"script"}>`;
+  window.cardCode = (code, options) => `<!-- Assistable voice and chat -->\n<script\n${cardSettings(options)}\n>${code}</${"script"}>\n`;
+
+  /** The short tag, for when the orb file is online at `src`. */
+  window.embedTag = (src, options) => {
+    const section = sectionFor(options);
+    return `${holder(section)}<script src="${escape(src)}"\n${settings(options, section)}\n></${"script"}>`;
+  };
+
+  /** The whole orb in one block, for a site that cannot load it from an address. */
+  window.embedCode = (code, options, kind) => {
+    const framed = kind === "iframe";
+    const section = framed ? "assistable-orb" : sectionFor(options);
+    const script = `${holder(section)}<script\n${settings(options, section)}\n>${code}</${"script"}>`;
+    if (!framed) return `<!-- Assistable voice orb -->\n${script}\n`;
+    const page = `<!DOCTYPE html><meta name="viewport" content="width=device-width"><body style="margin:0;padding-top:24px;overflow:hidden;font-family:system-ui,sans-serif">${script}`;
+    const height = Number(options.diameter) + 150;
+    return `<!-- Assistable voice orb -->\n<iframe title="Voice call" allow="microphone; autoplay" style="display:block;width:100%;height:${height}px;border:0" srcdoc="${escape(page)}"></iframe>\n`;
+  };
+})();
+</script>
+<script>/*
+ * A pretend call for the preview. No microphone, no network, no sound.
+ * It follows the same contract the real call will (see orb.js).
+ *
+ * scene: "call"       a short back-and-forth that hangs up by itself
+ *        "connecting" | "listening" | "speaking"   stays in that state
+ *        an error code such as "mic-blocked"       fails with that error
+ * greeting: what the assistant "says" first
+ */
+window.fakeCall = function fakeCall(scene = "call", greeting = "Hi, thanks for calling. How can I help today?") {
+  const CONNECT_MS = 1600;
+  // Who is talking, and for how long, once connected.
+  const TURNS = [["agent", 3400], ["none", 500], ["visitor", 2300], ["none", 800], ["agent", 4200], ["none", 400], ["visitor", 1700], ["none", 700], ["agent", 2400], ["none", 500]];
+  const LENGTH = TURNS.reduce((sum, [, ms]) => sum + ms, 0);
+
+  // What each side "says", shown by the full card.
+  const SPOKEN = [[300, "assistant", greeting], [6000, "user", "Can someone come out this week?"], [7200, "assistant", "Yes. We have Thursday morning or Friday afternoon. Which suits you?"], [13000, "user", "Thursday, please."], [14300, "assistant", "Done. See you Thursday."]];
+  const timers = [];
+  let startedAt = 0;
+  const after = (ms, run) => timers.push(setTimeout(run, ms));
+
+  // Roughly the shape of speech: syllables, stress, and a breath between phrases.
+  const speech = (ms) => {
+    const s = ms / 1000;
+    if (s % 1.9 > 1.62) return 0.002;
+    return 0.105 * Math.abs(Math.sin(s * 7.3)) ** 0.7 * (0.62 + 0.38 * Math.sin(s * 3.1 + 1));
+  };
+
+  const speakerAt = (ms) => {
+    if (scene === "speaking") return "agent";
+    if (scene === "listening") return ms % 4200 < 2600 ? "visitor" : "none";
+    let end = 0;
+    for (const [who, length] of TURNS) if (ms < (end += length)) return who;
+    return "none";
+  };
+
+  return {
+    start({ connected, ended, failed, heard }) {
+      if (scene === "connecting") return;
+      if (!["call", "listening", "speaking"].includes(scene)) return after(500, () => failed(scene));
+      after(scene === "call" ? CONNECT_MS : 0, () => {
+        startedAt = performance.now();
+        connected();
+        if (scene === "call") after(LENGTH, ended);
+        if (scene === "call" && heard) SPOKEN.forEach(([ms, role, text], i) => after(ms, () => heard({ id: "line-" + i, role, text, partial: false })));
+      });
+    },
+    stop() {
+      timers.forEach(clearTimeout);
+    },
+    setMuted() {},
+    say: async () => {},
+    levels() {
+      const ms = performance.now() - startedAt;
+      const who = speakerAt(ms);
+      return { agent: who === "agent" ? speech(ms) : 0, visitor: who === "visitor" ? speech(ms) * 0.8 : 0 };
+    },
+  };
+};
+</script>
+<script>/*
+ * The customer page: one state (what the customer chose), and everything on the page follows it:
+ * the live card at the top, the card on the sample website, the code, and the page's own colors.
+ */
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const orbs = window.AssistableOrb;
+  const root = document.documentElement;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const online = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // The orb file sits next to this page, wherever the folder is hosted.
+  const FILE = new URL("rich-orb.js", location.href).href;
+  const ADDRESS = online ? FILE : "https://PUT-THE-ADDRESS-HERE/rich-orb.js";
+  const CONFIG = "https://api.assistable.ai/api/v1/widget-config/";
+  const WIDGET_HINT = "In Assistable, go to Widgets. The ID is under your widget's name. You can also paste your chat widget code here.";
+  const ORB_HINT = $("current-hint").textContent;
+  const ICONS = {"photo":"<path d=\"M16 5h6\"/><path d=\"M19 2v6\"/><path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>"};
+  const THUMBS = {"mountains":"data:image/webp;base64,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","sunrise":"data:image/webp;base64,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","night":"data:image/webp;base64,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","coast":"data:image/webp;base64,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","meadow":"data:image/webp;base64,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","forest":"data:image/webp;base64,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","desert":"data:image/webp;base64,UklGRvAIAABXRUJQVlA4WAoAAAAgAAAApwAAawAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggAgcAAHAmAJ0BKqgAbAA+YSqRRyQiIaEn8NtwgAwJZTt+CfJz8sfy78YqLjW+C/329S9Ju328xvnQedvvxm7UP+f8VPxr7AfrJlVgZiP9c5iz6H0Kzj1e+lU7iJOr3y/JHrcilHamr4wq2Vb/7wPkO96YPe9ZnkHonnk0arymHnY5HEbv0Qw7lq8r1MIb+xWzVZT1LyG3Y3a+OeOnrUrcnWDvSvrVzIOrhAX9Wd+NaglgpxqUPEtfC8f0H7pixt/MPdsfgpgaS5Oluz4pmfvuFp73hrJ2us7/0QMkIpTepvaIMUYV52HknVfEiyAXfxOm4vjkoqQB4gQ4X2Vst3rxRjAuFk3/dvyZb/ZDWW7q+wAZTSozn5geMFe+LsmtE4iC46Wnf6rxehya+vsiltcTFvBsxBnbQAcRfdHTpnJv4cAA/vwlJ+XTdaLzQ6Ahdao+UnAWmpFANxHADMP6aRQv4nLjP4AN//E/T90Ub4cxveSaW1f1GPVR773ncX3IzpGBJFC/dpsHrolGoANAmjsmJ8MAVeY1mXhgcXbHPHh+fzMvq3oHOF/sAE/vgVJ1IOtXI0LLP/kpnqFWLMhIM5RIS8QKbL9XyUKXFWRqpy9zd552CL9zhBEjkBLh8Wraqu/nIoEEn3IRIcRFHR2fEV/k7Brjr1q0lpqlb4HKLRIOzrkWT7vx9DnLzaT4xGycgBwIO4Lc+9HLra7GBF/g+r38VWjnG6WKcj0U0uZ4Qr65u7BH42I5Jq3FP8Sc8swcLvP57YZeoG4hTPCPzhtT9SgU1Og0QLfyfnoSlKGzqbXPoMlQDSqr2sNPCm2bVDS2oV8LEd9I8OM0ev00p7axLnCn/vHRFMVVRtYweB9yoXm/eriHq8BawtFtIWVZ3fIk1pAFgzX5RvjVYi0XVhteQDs6V+/oqqwgnMygpxENCaUuIjfSgevYf7Rj7hLf5N2hblLion3stvthMqjqNVGlzsyTBLM+WY+ZOQCb8d5vkziRbJqlVeFDBgA6DyDd5ocQw7nmL/KlY0mGa5TBXSH7AJT+Nfz/iaFSWG/qLE4yKogmDS8H2OwA+cNlpsLbZt5ltlnOuhyk2CgGs6EUn0yjcUgrgCubF3ii4QWh0BoNczTBawQJ8nhTAlBkVc61X1X+R6saLzptl9ehJZklqDuUCjqZaD/UKHSsZNvJE2+Ry0c6NSpVUuIGo6YS56bn2X45FL3QFWEQYN6Sf8LE8jXVS6EAj0Od35PemULjFm+m+FnhYL6dVLUYitT7u/Ce32KA+DcvB6kHHrm3AYzVJJdOJSzGNi1xD33a234bxVHDWsc/vAFaaLttLYaYzaCItdREd44vYiGe16t1SMRBUlu4Pa/ABKk7h0Kx0Ufk3Yj+IcJRi7lKHTBA1/Z6Ku1MFkNxIYc+QHpjq+yllM7wYs9v23Ctt2xNCU4ud0wmpXQeY+Ec4+cQA0S4KvtLcUUOAvnvGL2vLdQAYA5OqfUDdcnnCFWQ8Kw8WSkybBdtlEQfZW3sjqgQXx8HS4bZ6wpl2XpTiDa5V05n9yq8ozNHjGARLHne5b+dklHZVj0lFO/cEDaKSmAakjclYT7Y8nl9uihajw7Z2ep/5Bf+utd+ToPwCDSLiozGflZBx4BX4nCPB3kuBrwbwF24yfeDnWb8ekfEXSQBQI/TqX9+ofE/8YRcBhU6stMOwlklg8Be5RWcS3ukiWzWBApyOqzaMp+e6n/uypB3r6YKQ0yagmCHiPaW+Vb5e7vBfG0HgkyRt+ZkIKTLLnu95AnX33ryXb0bCzTtzPvct40ThT4iWgLHREl7Fwjg52vOXHYSgSUNzKakogyIa/q7THWePEO/EEkkckHutLpp2fn/nQfPE73yXatSzWwuO3v2maWMWU2Y2pyCkgjd4r3sHFxwpsPsaDJhF5My4gyUVrgAn8ynTCtAvQi5akd91hVfnl5ey4JH5BKhHu4fj+5c/NGv1j5dc8Yedjz0LNfdFfVepBdyX3apk9dHu5BvSgaYfoibwUhHjXD7kHV2BbxD5YG8UEzG2yi/dMgTea7fXQ3u4/iePFpWTtepHKkeKwUWdqQQex+GHzrbB34SOrNmw68eg3qYptwkI8z7D/Im8I9m2w37hfbcr+Ti+KZXEidYK1MZxJeBaeecbQsZ6viFhfLSTpy+TuNf1rR6dE5v0CuacaS2vEalPhtGxd/vhLWeg40FdJregRcAOBkI90EtPsIMKf/Ge6wKnkFnnlETQlSgaFcyqECrIMRO066vZaWRw6ya0XI3T96H9KGEghc9m8zmq4ReVP7qpKw16lGsZ0QeVmTl367uAByWD+rr3O6LmpYl1TKQIlL+jhzwk4Zbz/z1LVEYJeUJd8ih9MIEGxVzTuCBMDQ2+C2z1qJ9ld+lOIMAAA==","city":"data:image/webp;base64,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","clouds":"data:image/webp;base64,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","waves":"data:image/webp;base64,UklGRrwFAABXRUJQVlA4WAoAAAAgAAAApwAAawAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggzgMAANAdAJ0BKqgAbAA+YS6TRqQioaEq0nlogAwJZwDNuK9PqzTfV8XuQBzNvUn/M+j/XN1ZGnk19gX/jvUfqwkxYA3JRq1Ml/XrZsR/uXJR7mYHFO67tusUxoxBljBeZ4ntLeKLecbz0nthWbHnszOekV0Ps2RnoZDWawawaa5XBlNb83mwhTLj7SQFJmST0/OzN76/fphEt+AlFfWXpqRsr9ipjMRK9nqKtt7VN806VnfPPgJ7AQyo3/V54SivDG/4LW+XrKe+aQJCdqRrPVs4ddKX/+7gfo8GJID0hPwjiwcij6AUqolKw1I1j5vnY2vo//9uS89Lw2AA/vzbdjWfYqAjo+XeM3D/lyeJfvCnddGPq6d1RPEIyadWfOPMkuRCfZXbm2OMHzkjd7BPvVMoHZ6nXFd0JAOxlJHtBdKQaE0zWsGBsG4IbR2YLoxMI2RB6U31+r7cCfg9dREEMsiuAmWdjD+NBxHj/tRu3b022dyb4NiQ/iDDxMh3R4W6w44ymArU2DMD2iSQrKkDMJ3fZK35wxktf2Ug5S0DqfJQKJhBABide89SgGRgaAAkjVHY9/iTUZIDyjEvJWd5h/kr4PKSjomxZ5bfO6Hkydz7oUfljBu6y/6N8+vV/B/Pyp+TZB9LX1RC5t2+/ZefKFDwAjXEZhkPBQ+c+353QTCtc+VCYutNDbyOuvJPx8fckxb9JrItOoMeCxj4oHdW+BYbKjXS5dXn5ZXSfXWM96Frzw8nTeAQY7A5xpQEFIIxzrAnHqzwv0jZmWIStEvnZ6UtTerZbMzaEcckUnW9czyoLwB/5Rji++cYQJ14tgKWEYAq2PMVp0hy+YsS/XM6T0TDFQHCf1NISxeNHqmIvFQzZU8BUipALzdlHZnc6s3oMYcPhlQ6wjOj7BiREkfavkFN9AMmy+oofZuRPPSIYPxF0e3OgZ4eYsyabzE46z3g9pfONX7ldNSfs+hku3SJ13p7Xsz+Pss/1h9cMelImWTVs8W5ykbtphhn+HDY/cxa5DCLgqX+NrUVYbTSgNdXm7j11iU0VWcYSpjx3ubucq4SoSf1aLFLXFrUmpy3lsL1GH+whGYonFf5FO7IF02Ph1DjrC+/tGWGkUfBAnhUAcx67YphL/Sx81maAYXwgXbcopzICyM8GmBAMyUuyD87ovno/PdNpG5teUTMuFJ0DAH/O2R+CGW9LrmPjWSD0bn+NcBGEAwwov8EKJS4aD5BJaj2LLms8/U/zOqEfwjblYeb48xBkB42g0MuabC1iBEywr5VhAMWCFCDKEKx8yIZYAAA"}; // Small pictures of the scenes (see tools/thumbs.mjs). Live ones would slow the page down.
+  const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+  const SCENES = [...orbs.scenes, { id: "none", name: "None", theme: "light", page: "#ffffff" }];
+  const COLORS = [["#0e9f6e", "Green"], ["#e0592f", "Orange"], ["#cf3476", "Pink"], ["#7a4df0", "Violet"], ["#1b1e25", "Black"]];
+  // Read on each builder's own help pages: HighLevel, WordPress, Squarespace and Wix on 2026-12-30, Webflow and
+  // Shopify on 2026-12-31. Shopify only says that a theme may offer the Custom Liquid section.
+  const BUILDERS = {
+    HighLevel: ["In the page builder, add a full-width section and put a Custom Code element in it."],
+    WordPress: ["Edit the page and add a Custom HTML block where you want it.", "If the code disappears after you save, your role can't add scripts. Ask an administrator to paste it."],
+    Webflow: ["In the Designer, add a Code Embed element inside a full-width section.", "Custom code needs a paid Webflow plan, and it runs once the site is published."],
+    Squarespace: ["Edit the page, add a Code block and set its mode to HTML.", "Scripts in code blocks need the Core, Plus or Advanced plan."],
+    Shopify: ["In the theme editor, add a Custom Liquid section.", "Not every theme has this section."],
+    Wix: ["Add an Embed HTML element and make it as wide as the page.", "Wix runs embedded code in a sandbox, and the microphone is not on its list of permissions. Test a call on your published site before you rely on it."],
+    Other: ["Add a full-width section with a custom code or HTML element in it."],
+  };
+
+  const look = { background: "mountains", photo: "", tint: "", widgetId: "", name: "", motion: "" };
+  let found = null; // The settings Assistable returned for the widget ID.
+
+  const checked = (name) => document.querySelector(`[name="${name}"]:checked`).value;
+  const isCard = () => checked("style") === "card";
+  const isHex = (value) => /^#[0-9a-f]{6}$/i.test(value);
+  const scene = () => SCENES.find(({ id }) => id === look.background) || { theme: "light", page: "#ffffff" };
+  const color = () => (look.tint === "own" ? $("well").value : look.tint === "match" ? scene().accent || "" : look.tint);
+  const shades = () => (color() ? orbs.palette(color()) : orbs.kit.HOMEPAGE);
+  const background = () => (look.background === "photo" ? look.photo : look.background);
+
+  function say(id, text, tone) {
+    $(id).textContent = text;
+    $(id).classList.remove("good", "problem");
+    if (tone) $(id).classList.add(tone);
+  }
+
+  /* ---------------------------------------------- pretend answers. This page never messages or calls. */
+
+  const SAMPLE = {
+    assistant_id: "preview", account_id: "preview", assistant_name: "Maya", voice_enabled: true,
+    prompts: ["How much is a call-out?", "Can I book a visit?", "What areas do you cover?", "Are you open weekends?"].map((text) => ({ text })),
+  };
+  const ANSWERS = {
+    "How much is a call-out?": "A call-out is **$80**, and it comes off your bill if we do the repair. Would you like me to book one?",
+    "Can I book a visit?": "Yes. We have Thursday morning or Friday afternoon. Which suits you better?",
+    "What areas do you cover?": "The whole bay, from Harbor Street to the north shore. If you share your address, I can check it.",
+    "Are you open weekends?": "Saturdays from 8 to 4. For a burst pipe, call any time.",
+  };
+
+  function pretend(url, options) {
+    const reply = (body, type) => Promise.resolve(new Response(body, { headers: { "Content-Type": type, "X-Session-Id": "preview" } }));
+    if (String(url).includes("/widget-config/")) return reply(JSON.stringify(found || SAMPLE), "application/json");
+    if (!String(url).includes("/v3/widget/chat")) return reply('{"sessions":[],"messages":[]}', "application/json");
+    const { messages } = JSON.parse(options.body);
+    const asked = messages[messages.length - 1].parts[0].text;
+    const text = (!found && ANSWERS[asked]) || "This is a preview, so nothing was sent. On your website, your assistant answers this for real.";
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    return wait(1100).then(() => reply(new ReadableStream({
+      async start(line) {
+        for (const delta of text.split(/(?<= )/)) {
+          line.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ type: "text-delta", id: "t", delta })}\n\n`));
+          await wait(42);
+        }
+        line.close();
+      },
+    }), "text/event-stream"));
+  }
+
+  const rehearse = (api) => {
+    api.fetch = pretend;
+    api.driver = () => window.fakeCall("call", "Hi! This is a preview, so you won't hear a voice. On your website, this is a real call.");
+    return api;
+  };
+
+  /* ---------------------------------------------- the live card, and the same card on a sample website */
+
+  const settings = () => ({ widgetId: look.widgetId || "preview", name: look.name, color: color(), background: background(), motion: look.motion });
+  const orb = () => ({
+    assistantId: $("assistant").value.trim() || "YOUR_ASSISTANT_ID",
+    accountId: $("account").value.trim(),
+    color: color() || "#2769cb",
+    diameter: $("size").value,
+    label: $("text").value.trim(),
+    position: $("position").value,
+    theme: checked("theme"),
+    face: checked("face") === "on",
+  });
+
+  rehearse(orbs);
+  let hero = null;
+  let guest = null; // The card or orb inside the sample website.
+
+  /** Makes room for the background picker when the card opens, in step with the card. */
+  function watchHero() {
+    const { card } = hero.el;
+    const copy = () => {
+      $("hero").dataset.edge = card.dataset.edge;
+      if (card.dataset.gliding !== "soon") $("hero").dataset.open = card.dataset.open === "true" && card.dataset.phone !== "true";
+    };
+    new MutationObserver(copy).observe(card, { attributes: true, attributeFilter: ["data-open", "data-edge", "data-phone", "data-gliding"] });
+    copy();
+  }
+
+  function drawSite() {
+    guest = null;
+    $("site").srcdoc = $("sample").textContent.replace("<!-- orb file -->", `<script src="${FILE}"></${"script"}>`);
+  }
+
+  $("site").onload = () => {
+    const { contentWindow: page, contentDocument: sheet } = $("site");
+    if (!page.AssistableOrb) return;
+    const api = rehearse(page.AssistableOrb);
+    if (isCard()) guest = api.mountStage(settings(), sheet.getElementById("card"));
+    else guest = api.mount(orbLook(), $("position").value === "inline" ? sheet.getElementById("section") : null);
+  };
+
+  const orbLook = () => {
+    const { label, ...rest } = orb();
+    return { ...rest, showPrompt: Boolean(label), promptMessage: label };
+  };
+
+  /** The sample website is laid out at full size, then scaled to fit. */
+  function fitSite() {
+    const frame = $("frame");
+    const phone = frame.dataset.size === "phone";
+    const { clientWidth: width, clientHeight: height } = frame;
+    const scale = phone ? Math.min(0.86, (height - 56) / 780, (width - 48) / 390) : Math.min(1, width / 1240);
+    const [w, h] = phone ? [390, 780] : [width / scale, height / scale];
+    const left = phone ? (width - w * scale) / 2 : 0;
+    const top = phone ? (height - h * scale) / 2 : 0;
+    Object.assign($("site").style, { width: `${w}px`, height: `${h}px`, transform: `translate(${left}px,${top}px) scale(${scale})` });
+  }
+
+  /* ---------------------------------------------- the code */
+
+  function code() {
+    if (!isCard()) return embedTag(ADDRESS, orb());
+    const { widgetId, ...rest } = settings();
+    return cardTag(ADDRESS, { ...rest, widgetId: look.widgetId || "YOUR_WIDGET_ID" });
+  }
+
+  function showCode() {
+    // Setting names in blue, the rest as it is. The text stays exactly what gets copied.
+    $("code").replaceChildren(...code().split(/(\bdata-[\w-]+|\bsrc)(?==")/).map((part, i) => (i % 2 ? Object.assign(document.createElement("b"), { textContent: part }) : part)));
+    say("result", online ? "" : "This page is not online yet, so the code has a placeholder address.", online ? "" : "problem");
+    $("copy").classList.remove("done");
+    $("copy").lastElementChild.textContent = "Copy code";
+  }
+
+  /* ---------------------------------------------- the page takes the background's colors */
+
+  function dressPage() {
+    const { theme, page, name } = scene();
+    const { core, mid, light, pale } = shades();
+    const dark = theme === "dark";
+    root.dataset.theme = theme;
+    const accent = !color() ? "" : dark ? pale : orbs.kit.readable(core);
+    for (const [key, value] of Object.entries({ paper: dark ? page : "", accent, core, mid, light, pale })) {
+      if (value) root.style.setProperty("--" + key, value);
+      else root.style.removeProperty("--" + key);
+    }
+    $("background-name").textContent = look.background === "photo" ? "Your photo" : name;
+  }
+
+  /** Applies a change. When it comes from a tile, the new background spreads out from that tile. */
+  async function dress(changes, from) {
+    Object.assign(look, changes);
+    const change = (quick) => {
+      dressPage();
+      hero.set(settings(), !quick && !still.matches);
+    };
+    // The card on the sample website follows. It waits its turn, so the page's own change stays smooth.
+    const share = () => guest && isCard() && guest.set(settings(), guest.el.card.dataset.away !== "true" && !still.matches);
+    showCode();
+    if (!from || still.matches || !document.startViewTransition) {
+      change();
+      return share();
+    }
+    const { left, top, width, height } = from.getBoundingClientRect();
+    const [x, y] = [left + width / 2, top + height / 2];
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 180;
+    root.style.setProperty("--from-x", x + "px");
+    root.style.setProperty("--from-y", y + "px");
+    const spread = document.startViewTransition(() => change(true));
+    spread.finished.then(share, share);
+    await spread.ready.catch(() => {});
+    root.animate({ "--reach": ["0px", reach + "px"] }, { duration: 950, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+  }
+
+  /* ---------------------------------------------- the pickers */
+
+  function drawTiles() {
+    const tile = (group, { id, name }, i) => {
+      const label = document.createElement("label");
+      label.className = "tile";
+      label.dataset.pick = id;
+      label.style.setProperty("--i", i);
+      label.title = group === "again" ? name : "";
+      label.innerHTML = `<input type="radio" name="${group}" value="${id}"><span class="thumb"><i class="shot"></i>${id === "photo" ? icon("photo", 20) : ""}<span class="ball"></span></span>${group === "again" ? '<span class="sr"></span>' : "<b></b>"}`;
+      label.lastElementChild.textContent = name;
+      if (THUMBS[id]) label.querySelector(".shot").style.backgroundImage = `url("${THUMBS[id]}")`;
+      const input = label.firstChild;
+      input.checked = id === look.background;
+      // A click, not a change: the photo tile also opens when it is already chosen.
+      if (id === "photo") input.onclick = () => void $("photo").showModal();
+      else input.onchange = () => pick(id, label.querySelector(".thumb"));
+      return label;
+    };
+    const all = [...SCENES, { id: "photo", name: "Your photo" }];
+    $("tiles").replaceChildren(...all.map((entry, i) => tile("background", entry, i)));
+    $("minis").replaceChildren(...all.map((entry, i) => tile("again", entry, i)));
+  }
+
+  const eachTile = (id) => document.querySelectorAll(`.tile[data-pick="${id}"]`);
+
+  /** Both pickers always show the same choice. */
+  function syncTiles() {
+    for (const tile of eachTile(look.background)) tile.firstChild.checked = true;
+  }
+
+  function pick(id, from) {
+    dress({ background: id }, from);
+    syncTiles();
+    drawSwatches();
+    const tile = $("tiles").querySelector(`[data-pick="${id}"]`);
+    $("tiles").scrollTo({ left: tile.offsetLeft - ($("tiles").clientWidth - tile.offsetWidth) / 2, behavior: still.matches ? "instant" : "smooth" });
+  }
+
+  function drawSwatches() {
+    const { accent } = scene();
+    const swatch = (value, name, paint) => {
+      const label = document.createElement("label");
+      label.className = "swatch " + (value === "own" ? "own" : "ball");
+      label.title = name;
+      label.innerHTML = `<input type="radio" name="color" value="${value}">${value === "own" ? icon("plus", 17) : ""}<span class="sr"></span>`;
+      label.lastElementChild.textContent = name;
+      if (paint) for (const [key, shade] of Object.entries(orbs.palette(paint))) label.style.setProperty("--" + key, shade);
+      else if (value === "") for (const [key, shade] of Object.entries(orbs.kit.HOMEPAGE)) label.style.setProperty("--" + key, shade);
+      const input = label.firstChild;
+      input.checked = value === look.tint;
+      input.onchange = () => {
+        $("custom").hidden = value !== "own";
+        dress({ tint: value });
+        drawSwatches.focus = value;
+      };
+      return label;
+    };
+    if (look.tint === "match" && !accent) look.tint = "";
+    $("swatches").replaceChildren(
+      swatch("", "assistable.ai blue"),
+      ...(accent ? [swatch("match", "Matches the background", accent)] : []),
+      ...COLORS.map(([hex, name]) => swatch(hex, name, hex)),
+      swatch("own", "My brand color"),
+    );
+  }
+
+  function drawBuilders() {
+    $("builders").replaceChildren(...Object.keys(BUILDERS).map((name, i) => {
+      const label = document.createElement("label");
+      label.innerHTML = `<input type="radio" name="builder" value="${name}"><span>${name}</span>`;
+      label.firstChild.checked = i === 0;
+      return label;
+    }));
+    $("builders").onchange = showSteps;
+  }
+
+  function showSteps() {
+    const [where, note = ""] = BUILDERS[checked("builder")];
+    const floats = !isCard() && $("position").value !== "inline";
+    const text = isCard() ? where : `Open the element that holds your current orb code. If you have none: ${where.charAt(0).toLowerCase()}${where.slice(1).replace(" full-width", "").replace(" and make it as wide as the page", "")}`;
+    $("where").textContent = floats ? text.replace(" where you want it", "") : text;
+    $("note").textContent = note;
+    for (const node of [...document.querySelectorAll(".how li"), $("note")]) {
+      node.style.animationName = "none";
+      void node.offsetWidth; // Restarts the small fade.
+      node.style.animationName = "";
+    }
+  }
+
+  function showStyle() {
+    for (const part of document.querySelectorAll("[data-for]")) part.hidden = part.dataset.for !== checked("style");
+    say("style-hint", isCard() ? "Voice and chat with your questions, inside a section of your page." : "Voice only. Floats in a corner.");
+    $("site").title = isCard() ? "Your card on a sample website" : "Your orb on a sample website";
+    drawSite();
+    showCode();
+    showSteps();
+  }
+
+  /* ---------------------------------------------- the customer's own photo */
+
+  let trying = 0;
+  /** Loads the picture first, so a wrong link is caught here and not on the customer's site. */
+  function tryPhoto() {
+    const address = $("photo-url").value.trim();
+    const turn = ++trying;
+    const frame = (picture) => {
+      $("photo-look").style.backgroundImage = picture ? `url("${picture.replace(/["\\\n]/g, encodeURIComponent)}")` : "";
+      $("photo-look").classList.toggle("ready", Boolean(picture));
+    };
+    frame("");
+    if (!address) return Promise.resolve(say("photo-hint", ""));
+    if (!/^https:\/\/\S+\.\S+/i.test(address)) return Promise.resolve(say("photo-hint", "The address has to start with https://", "problem"));
+    say("photo-hint", "Loading the photo…");
+    return new Promise((done) => {
+      const picture = new Image();
+      picture.onload = () => {
+        if (turn !== trying) return done(false);
+        frame(picture.src);
+        if (picture.naturalWidth < 1200) say("photo-hint", `This photo is only ${picture.naturalWidth} pixels wide, so it may look blurry.`, "problem");
+        else say("photo-hint", "Looks good.", "good");
+        done(picture.src);
+      };
+      picture.onerror = () => {
+        if (turn === trying) say("photo-hint", "Couldn't load a photo from that address. Check that the link opens the image itself.", "problem");
+        done(false);
+      };
+      picture.src = address;
+    });
+  }
+  $("photo-url").onchange = tryPhoto;
+  $("photo-cancel").onclick = () => $("photo").close();
+  $("photo").onclose = syncTiles;
+  $("photo-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const address = await tryPhoto();
+    if (!address) return $("photo-url").focus();
+    $("photo").close();
+    for (const tile of eachTile("photo")) {
+      tile.querySelector(".shot").style.backgroundImage = $("photo-look").style.backgroundImage;
+      tile.classList.add("filled");
+    }
+    dress({ background: "photo", photo: address }, $("tiles").querySelector("[data-pick=photo] .thumb"));
+    syncTiles();
+    drawSwatches();
+  };
+
+  /* ---------------------------------------------- the fields */
+
+  let lookup = 0;
+  $("widget").oninput = () => {
+    const field = $("widget");
+    if (field.value.includes("<")) {
+      // Parsed as plain data. Nothing in it runs.
+      const pasted = new DOMParser().parseFromString(field.value, "text/html");
+      const tag = pasted.querySelector("[data-widget-id]");
+      field.value = tag ? tag.getAttribute("data-widget-id") : "";
+      if (!tag) {
+        useWidget("", null);
+        return say("widget-hint", pasted.querySelector("[data-assistant-id]") ? "That's orb code, which has no widget ID. Copy the ID from under the widget's name in Widgets." : "There's no widget ID in that code.", "problem");
+      }
+    }
+    const id = field.value.trim();
+    const turn = ++lookup;
+    look.widgetId = id;
+    showCode();
+    if (!id) {
+      say("widget-hint", WIDGET_HINT);
+      return useWidget("", null);
+    }
+    say("widget-hint", "Looking it up…");
+    setTimeout(async () => {
+      if (turn !== lookup) return;
+      const response = await fetch(CONFIG + encodeURIComponent(id)).catch(() => null);
+      const config = response && response.ok ? await response.json().catch(() => null) : null;
+      if (turn !== lookup) return;
+      if (!config || !config.assistant_id) {
+        say("widget-hint", !response ? "Couldn't reach Assistable. Check your connection." : config ? "That widget has no assistant yet. Choose one in Assistable first." : "No active widget has that ID. Check it and try again.", "problem");
+        return useWidget(id, null);
+      }
+      const quiet = config.voice_enabled ? "" : " Voice is off for this widget, so visitors will only see chat.";
+      say("widget-hint", `Found ${config.assistant_name || "your widget"}.${quiet}`, "good");
+      useWidget(id, config);
+    }, 400);
+  };
+
+  /** Both cards show the customer's own assistant once it is found. Until then, the sample. */
+  function useWidget(id, config) {
+    if (!config && !found) {
+      look.widgetId = id;
+      return showCode();
+    }
+    found = config;
+    dress({ widgetId: id });
+  }
+
+  $("current").oninput = () => {
+    const text = $("current").value.trim();
+    if (!text) return say("current-hint", ORB_HINT);
+    const pasted = new DOMParser().parseFromString(text, "text/html");
+    const tag = pasted.querySelector("[data-assistant-id]");
+    const get = (name) => (tag && tag.getAttribute("data-" + name)) || "";
+    if (!get("assistant-id")) {
+      return say("current-hint", pasted.querySelector("[data-widget-id]")
+        ? "That's a chat widget. Choose Full card above and paste it there."
+        : "There's no assistant ID in that code. Copy it again from Get Code.", "problem");
+    }
+    $("assistant").value = get("assistant-id");
+    $("account").value = get("account-id");
+    if ([...$("position").options].some((option) => option.value === get("position"))) $("position").value = get("position");
+    if (get("theme")) document.querySelector(`[name=theme][value=${get("theme") === "dark" ? "dark" : "light"}]`).checked = true;
+    if (isHex(get("color"))) {
+      $("well").value = $("hex").value = get("color").toLowerCase();
+      $("custom").hidden = false;
+      dress({ tint: "own" });
+      drawSwatches();
+    }
+    say("current-hint", "Filled in from your code.", "good");
+    moveOrb();
+  };
+
+  // Fields update as you type. Waiting for them to lose focus would move the Copy button while it is being clicked.
+  const refreshOrb = () => {
+    if (guest) guest.set(orbLook());
+    showCode();
+  };
+  const moveOrb = () => {
+    drawSite(); // In a corner or in a section, the orb is built differently.
+    showCode();
+    showSteps();
+  };
+  $("assistant").oninput = $("account").oninput = showCode;
+  $("position").onchange = moveOrb;
+  $("text").oninput = refreshOrb;
+  for (const input of document.querySelectorAll("#size,[name=theme],[name=face]")) input.onchange = refreshOrb;
+  for (const input of document.querySelectorAll("[name=style]")) input.onchange = showStyle;
+
+  $("shown").oninput = () => dress({ name: $("shown").value.trim() });
+  $("moving").onchange = () => dress({ motion: $("moving").checked ? "" : "off" });
+  const useOwn = () => {
+    dress({ tint: "own" });
+    if (!isCard()) refreshOrb();
+  };
+  $("well").onchange = () => {
+    $("hex").value = $("well").value;
+    useOwn();
+  };
+  $("hex").onchange = () => {
+    const typed = "#" + $("hex").value.trim().replace(/^#/, "").replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3");
+    if (isHex(typed)) $("well").value = typed;
+    $("hex").value = $("well").value; // A mistyped color goes back to the last good one.
+    useOwn();
+  };
+  $("swatches").addEventListener("change", () => !isCard() && refreshOrb());
+  $("screen").onchange = () => {
+    $("frame").dataset.size = checked("screen");
+    fitSite();
+  };
+  for (const form of [$("form"), $("dock"), $("screen"), $("builders")]) form.onsubmit = (event) => event.preventDefault();
+
+  for (const link of document.querySelectorAll("[data-go]")) {
+    link.onclick = (event) => {
+      event.preventDefault();
+      const ready = isCard() ? look.widgetId : $("assistant").value.trim();
+      const target = $(ready ? "install" : "setup");
+      target.scrollIntoView();
+      (ready ? target : $(isCard() ? "widget" : "assistant")).focus({ preventScroll: true });
+    };
+  }
+
+  $("copy").onclick = async () => {
+    const field = $(isCard() ? "widget" : "assistant");
+    if (!field.value.trim()) {
+      field.focus();
+      return say("result", isCard() ? "Add your widget ID first." : "Add your assistant ID first.", "problem");
+    }
+    try {
+      await navigator.clipboard.writeText($("code").textContent);
+      $("copy").classList.add("done");
+      $("copy").lastElementChild.textContent = "Copied";
+      say("result", online ? "Now paste it on your site and publish." : "Copied, with a placeholder address. This page is not online yet.", online ? "good" : "problem");
+    } catch {
+      getSelection().selectAllChildren($("code"));
+      say("result", "The code is selected. Press Ctrl+C or Cmd+C to copy it.");
+    }
+  };
+
+  say("widget-hint", WIDGET_HINT);
+  drawTiles();
+  drawSwatches();
+  drawBuilders();
+  dressPage();
+  hero = orbs.mountStage(settings(), $("stage"));
+  watchHero();
+  if (matchMedia("(max-width: 760px)").matches) $("frame").dataset.size = "phone"; // There is no room for the desktop view.
+  new ResizeObserver(fitSite).observe($("frame"));
+  showStyle();
+})();
+</script>
+</body>
+</html>
