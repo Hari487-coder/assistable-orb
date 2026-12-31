@@ -323,7 +323,7 @@ dialog label{margin-top:20px}
 
       <div class="view">
         <div class="view-bar">
-          <p>On a sample website. Replies and calls here are pretend. Press the orb to see it react.</p>
+          <p>On a sample website. Replies and calls here are pretend.</p>
           <form class="segments" id="screen"><label><input type="radio" name="screen" value="desktop" checked><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Desktop</span></label><label><input type="radio" name="screen" value="phone"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>Phone</span></label></form>
         </div>
         <div class="frame" id="frame" data-size="desktop"><iframe id="site" title="Your card on a sample website"></iframe></div>
@@ -471,23 +471,12 @@ dialog label{margin-top:20px}
  */
 window.fakeCall = function fakeCall(scene = "call", greeting = "Hi, thanks for calling. How can I help today?") {
   const CONNECT_MS = 1600;
-  // What each side "says". The full card shows the words, and the orb reacts to them.
-  const TALK = [
-    ["assistant", greeting],
-    ["user", "My sink is leaking. Can someone come out this week?"],
-    ["assistant", "I'm sorry to hear that. Let me check. We have Thursday at 9 or Friday afternoon. Which suits you?"],
-    ["user", "Thursday, please."],
-    ["assistant", "Great, you're booked for Thursday at 9. See you then!"],
-  ];
-  // Each side takes as long as its words need, and the assistant takes a moment to think.
-  const TURNS = [];
-  for (const [role, text] of TALK) {
-    const before = TURNS[TURNS.length - 1];
-    const from = before ? before.to + (role === "user" ? 700 : 1200) : 0;
-    TURNS.push({ id: "line-" + TURNS.length, role, text, from, to: from + text.length * 67 });
-  }
-  const LENGTH = TURNS[TURNS.length - 1].to + 1900;
+  // Who is talking, and for how long, once connected.
+  const TURNS = [["agent", 3400], ["none", 500], ["visitor", 2300], ["none", 800], ["agent", 4200], ["none", 400], ["visitor", 1700], ["none", 700], ["agent", 2400], ["none", 500]];
+  const LENGTH = TURNS.reduce((sum, [, ms]) => sum + ms, 0);
 
+  // What each side "says", shown by the full card.
+  const SPOKEN = [[300, "assistant", greeting], [6000, "user", "Can someone come out this week?"], [7200, "assistant", "Yes. We have Thursday morning or Friday afternoon. Which suits you?"], [13000, "user", "Thursday, please."], [14300, "assistant", "Done. See you Thursday."]];
   const timers = [];
   let startedAt = 0;
   const after = (ms, run) => timers.push(setTimeout(run, ms));
@@ -502,8 +491,8 @@ window.fakeCall = function fakeCall(scene = "call", greeting = "Hi, thanks for c
   const speakerAt = (ms) => {
     if (scene === "speaking") return "agent";
     if (scene === "listening") return ms % 4200 < 2600 ? "visitor" : "none";
-    const turn = TURNS.find(({ from, to }) => ms >= from && ms < to);
-    if (turn) return turn.role === "user" ? "visitor" : "agent";
+    let end = 0;
+    for (const [who, length] of TURNS) if (ms < (end += length)) return who;
     return "none";
   };
 
@@ -515,8 +504,7 @@ window.fakeCall = function fakeCall(scene = "call", greeting = "Hi, thanks for c
         startedAt = performance.now();
         connected();
         if (scene === "call") after(LENGTH, ended);
-        // The assistant's words arrive as it starts to say them, the visitor's once they have been understood.
-        if (scene === "call" && heard) for (const { id, role, text, from, to } of TURNS) after(role === "user" ? to : from + 150, () => heard({ id, role, text, partial: false }));
+        if (scene === "call" && heard) SPOKEN.forEach(([ms, role, text], i) => after(ms, () => heard({ id: "line-" + i, role, text, partial: false })));
       });
     },
     stop() {
